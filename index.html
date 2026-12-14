@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; base-uri 'none'; form-action 'none'; connect-src 'none'">
+<title>WhereIsMyHome 공개 데모</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <div class="brand">
+      <span class="dot">집</span>
+      <span>WhereIsMyHome<small>청약 매칭 · 시세 비교</small></span>
+    </div>
+    <nav class="top-nav">
+      <button data-goto="setup" class="on">내 조건</button>
+      <button data-goto="results">매칭 결과</button>
+    </nav>
+  </div>
+</header>
+<main class="wrap">
+<section class="hero" aria-label="데모 안내">
+  <h1>WhereIsMyHome 공개 데모</h1>
+  <p><strong>아래 단지, 일정, 분양가와 시세는 모두 가상입니다.</strong> 실제 청약 자격이나 대출 한도를 판정하지 않습니다. 가상의 조건으로 필터, 비교, 자금 계산을 체험해 보세요.</p>
+  <div class="facts"><span class="fact">가상 공고 <b id="factNotices">—</b></span><span class="fact">서버 전송·저장 없음</span></div>
+</section>
+  <section id="setup" class="card setup">
+    <h2>내 조건</h2>
+    <p class="sub">예시 조건만 입력하세요. 입력값은 현재 페이지에서만 사용하고 저장하거나 서버에 보내지 않습니다.</p>
+    <div class="grid">
+      <div class="field">
+        <label for="fResidence">거주 지역 (1곳)</label>
+        <div class="field-row">
+          <select id="fResidence" aria-label="거주 시·도"></select>
+          <select id="fSgg" aria-label="거주 시·군·구"></select>
+        </div>
+        <div class="hint">시·도는 <b>해당지역 1순위</b>, 시·군·구는 <b>무순위·임의공급 거주지역</b> 판정에 씁니다. <span id="sggHint"></span></div>
+      </div>
+      <div class="field">
+        <label>희망 청약 지역 (복수 선택)</label>
+        <div id="fWant" class="chips"></div>
+        <div class="hint">선택하지 않으면 전국을 봅니다.</div>
+      </div>
+      <div class="field">
+        <label>주택 보유</label>
+        <div class="seg" id="fHouses">
+          <button data-v="0" class="on">무주택</button>
+          <button data-v="1">1주택</button>
+          <button data-v="2">2주택 이상</button>
+        </div>
+        <div class="hint">1주택자는 <b>민영 일반공급 추첨제</b>로 넣을 수 있고, 무순위·특별공급은 무주택 대상입니다.</div>
+      </div>
+      <div class="field">
+        <label>세대주 여부</label>
+        <div class="seg" id="fHead">
+          <button data-v="owner">세대주</button>
+          <button data-v="member">세대원</button>
+        </div>
+        <div class="hint">투기과열·청약과열(규제)지역 1순위와 <b>노부모부양 특공</b>은 세대주 요건을 봅니다.</div>
+      </div>
+      <div class="field">
+        <label>생애최초 주택 구입</label>
+        <div class="seg" id="fFirst">
+          <button data-v="1">예</button>
+          <button data-v="0">아니오</button>
+        </div>
+        <div class="hint" id="hFirst">무주택일 때만 선택됩니다. 생애최초 특공 자격과 <b>LTV 80% 우대</b> 참고에 씁니다.</div>
+      </div>
+      <div class="field">
+        <label>맞벌이 여부</label>
+        <div class="seg" id="fDual">
+          <button data-v="single">외벌이</button>
+          <button data-v="dual">맞벌이</button>
+        </div>
+        <div class="hint">신혼·생애최초·신생아 특공 <b>소득기준</b>(외벌이 100~140% / 맞벌이 120~160%) 판정에 씁니다.</div>
+      </div>
+      <div class="field">
+        <label for="fHousehold">가구원 수</label>
+        <select id="fHousehold">
+          <option value="" selected>선택</option>
+          <option value="1">1인</option>
+          <option value="2">2인</option>
+          <option value="3">3인</option>
+          <option value="4">4인 이상</option>
+        </select>
+        <div class="hint">도시근로자 월평균소득 기준(3인 이하 / 4인 / 5인) 매칭에 씁니다. 선택하지 않으면 3인 이하 기준으로 계산합니다.</div>
+      </div>
+      <div class="field">
+        <label for="fPastWin">과거 당첨 이력</label>
+        <select id="fPastWin">
+          <option value="none">없음</option>
+          <option value="special">특별공급 당첨 이력 있음</option>
+          <option value="recent5">최근 5년 내 재당첨 제한</option>
+        </select>
+        <div class="hint">특공 <b>평생 1회</b>(출산특례 포함) 제한과 재당첨 제한 경고에 씁니다.</div>
+      </div>
+      <div class="field">
+        <label for="fResYears">현재 거주지 계속 거주기간</label>
+        <select id="fResYears">
+          <option value="" selected>선택</option>
+          <option value="lt1">1년 미만</option>
+          <option value="1">1년 이상</option>
+          <option value="2">2년 이상</option>
+        </select>
+        <div class="hint">규제지역·대규모 택지지구 <b>해당지역 1순위 거주요건(1~2년)</b> 판정에 씁니다.</div>
+      </div>
+      <div class="field">
+        <label for="fMarriage">혼인</label>
+        <select id="fMarriage">
+          <option value="single" selected>미혼</option>
+          <option value="newly">기혼 (7년 이내)</option>
+          <option value="married">기혼 (7년 초과)</option>
+        </select>
+        <div class="hint">신혼부부 특별공급은 혼인 7년 이내 + 무주택.</div>
+      </div>
+      <div class="field">
+        <label>자녀</label>
+        <div class="chips" id="fChildren">
+          <button class="chip on" data-v="0">없음</button>
+          <button class="chip" data-v="1">1명</button>
+          <button class="chip" data-v="2">2명 이상</button>
+        </div>
+        <label class="chip" id="fBirth" style="margin-top:8px; display:inline-flex; align-items:center; gap:6px">
+          <input type="checkbox" id="fBirthChk" style="width:15px;height:15px;accent-color:#2f5bff"> 2024-06-19 이후 출생 자녀 있음
+        </label>
+        <div class="hint">출산특례(주택 보유해도 특별공급 1회) 판정에 씁니다.</div>
+      </div>
+      <div class="field">
+        <label for="fIncome">연소득 (부부합산 세전, 만원)</label>
+        <input type="number" id="fIncome" placeholder="예: 6000" step="100" min="0" inputmode="numeric">
+        <div class="hint">맞벌이면 <b>부부 소득을 합쳐</b> 넣으세요. 비워 두면 소득요건·DSR 계산은 '입력 시' 안내로 남깁니다.</div>
+      </div>
+      <div class="field">
+        <label for="fAccountYears">청약통장 가입기간 (년)</label>
+        <input type="number" id="fAccountYears" placeholder="예: 5" step="1" min="0" max="40">
+        <div class="hint">수도권 1순위 1년(규제지역 2년) 기준. 비워 두면 1순위 요건은 '입력 시 판정'으로 둡니다.</div>
+      </div>
+      <div class="field">
+        <label for="fDeposit">청약통장 예치금 (만원)</label>
+        <input type="number" id="fDeposit" placeholder="예: 300" step="10" min="0">
+        <div class="hint">서울·부산 300 / 광역시 250 / 기타 200만원 기준.</div>
+      </div>
+      <div class="field">
+        <label for="fCash">지금 쓸 수 있는 현금 (만원)</label>
+        <input type="number" id="fCash" placeholder="예: 10000" step="500" min="0">
+        <div class="hint">계약금을 낼 수 있는 공고만 보고 싶을 때 씁니다.</div>
+      </div>
+      <div class="field">
+        <label for="fDebt">기존 대출 월 상환액 (만원)</label>
+        <input type="number" id="fDebt" placeholder="0" step="5" min="0">
+        <div class="hint">DSR 40% 계산에서 남은 한도를 깎습니다.</div>
+      </div>
+    </div>
+    <div class="setup-actions">
+      <button class="btn primary" id="btnApply">조건 적용 · 매칭</button>
+      <button class="btn ghost" id="btnReset">초기화</button>
+      <span class="save-state" id="saveState" aria-live="polite"></span>
+    </div>
+  </section>
+  <section id="results">
+    <div id="condWarn" class="cond-warn hidden"></div>
+    <div class="toolbar">
+      <div class="count"><span id="countMatch">0</span>건 매칭 <em id="countCheap">시세보다 싼 곳 0건</em></div>
+      <div class="right">
+        <label class="toggle" id="tgCheap"><input type="checkbox" id="fCheap"> 시세보다 싼 곳만</label>
+        <select id="fCat" style="width:auto" aria-label="공고 구분">
+          <option value="all">모든 구분</option>
+          <option value="general">일반분양만</option>
+          <option value="rem">무순위·임의공급</option>
+          <option value="lease">임대만</option>
+        </select>
+        <label class="toggle" id="tgBudget"><input type="checkbox" id="fBudget"> 내 현금으로 계약 가능</label>
+        <label class="toggle" id="tgPast"><input type="checkbox" id="fPast"> 마감 숨기기</label>
+        <label class="toggle" id="tgAll"><input type="checkbox" id="fAll"> 불가 포함</label>
+        <select id="fSort" style="width:auto">
+          <option value="dday">접수 임박순</option>
+          <option value="cheap">시세 대비 싼 순</option>
+          <option value="price">분양가 낮은 순</option>
+          <option value="new">공고 최신순</option>
+        </select>
+      </div>
+    </div>
+    <p class="market-hint">카드의 시세 %는 <b>그 카드에 보이는 전용면적(주택형) 분양가</b>를 주변 가상 거래와 비교한 값입니다. <b>−</b>는 시세보다 싸다, <b>+</b>는 시세보다 비싸다, <b>비교 자료 부족</b>은 가상 거래 표본이 3건 미만이라는 뜻입니다.</p>
+    <div id="list" class="list"></div>
+    <div id="emptyBox" class="empty hidden">
+      <b>조건에 맞는 공고가 없습니다</b>
+      필터를 풀거나 희망 지역을 넓혀 보세요. 가상 공고의 종류별 결과가 달라질 수 있습니다.
+    </div>
+  </section>
+<footer><p>가상 데이터와 예시 계산 규칙을 쓰는 독립형 데모입니다. 실제 입주자모집공고와 정책대출 조건은 공식 안내를 확인하세요.</p></footer>
+</main>
+<!-- 상세 -->
+<div class="sheet" id="sheet">
+  <div class="backdrop" data-close></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-label="공고 상세">
+    <div class="head">
+      <div style="flex:1;min-width:0">
+        <h2 id="mTitle">—</h2>
+        <div class="badges" id="mBadges" style="margin-top:6px"></div>
+      </div>
+      <button class="x" data-close aria-label="닫기">✕</button>
+    </div>
+    <div class="body">
+      <div class="tabs" id="mTabs">
+        <button data-tab="info" class="on">공고·자격</button>
+        <button data-tab="price">주택형·시세</button>
+        <button data-tab="money">자금 계산</button>
+      </div>
+      <div id="tab-info"></div>
+      <div id="tab-price" class="hidden"></div>
+      <div id="tab-money" class="hidden"></div>
+    </div>
+  </div>
+</div>
+<script src="demo-data.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
